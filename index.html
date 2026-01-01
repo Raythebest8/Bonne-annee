@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bonne Année 2026 !</title>
+    <style>
+        body {
+            margin: 0;
+            background: #000;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Arial Black', sans-serif;
+            /* Empêche le défilement accidentel sur mobile */
+            touch-action: none; 
+        }
+        canvas { 
+            display: block; 
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        h1 {
+            position: absolute;
+            color: white;
+            /* Taille fluide : s'adapte à la largeur de l'écran */
+            font-size: clamp(2rem, 8vw, 5rem); 
+            text-shadow: 0 0 20px #ff00ff, 0 0 40px #00ffff;
+            pointer-events: none;
+            text-align: center;
+            z-index: 10;
+            width: 90%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>BONNE ANNÉE 2026</h1>
+    <canvas id="fireworks"></canvas>
+
+    <script>
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+
+        // Fonction pour ajuster la taille du canvas
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        // Initialisation de la taille
+        resizeCanvas();
+
+        // Écouteur pour le redimensionnement (PC et rotation Mobile)
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                // Vitesse ajustée pour être fluide partout
+                this.velocity = {
+                    x: (Math.random() - 0.5) * 8,
+                    y: (Math.random() - 0.5) * 8
+                };
+                this.alpha = 1;
+                this.friction = 0.95;
+            }
+
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                // Particules un peu plus grosses sur petit écran pour la visibilité
+                const size = window.innerWidth < 600 ? 1.5 : 2;
+                ctx.arc(this.x, this.y, size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+
+            update() {
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.01;
+            }
+        }
+
+        let particles = [];
+
+        function createFirework(x, y) {
+            const color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            // Un peu plus de particules pour un plus bel effet
+            const count = window.innerWidth < 600 ? 30 : 50;
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p, i) => {
+                if (p.alpha > 0) {
+                    p.update();
+                    p.draw();
+                } else {
+                    particles.splice(i, 1);
+                }
+            });
+
+            if (Math.random() < 0.05) {
+                createFirework(Math.random() * canvas.width, Math.random() * canvas.height);
+            }
+        }
+
+        animate();
+
+        // Support du clic (PC) et du toucher (Mobile)
+        window.addEventListener('mousedown', (e) => {
+            createFirework(e.clientX, e.clientY);
+        });
+        
+        window.addEventListener('touchstart', (e) => {
+            // Empêche le zoom par défaut au double tap
+            createFirework(e.touches[0].clientX, e.touches[0].clientY);
+        });
+    </script>
+</body>
+</html>
